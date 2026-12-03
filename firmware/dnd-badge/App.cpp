@@ -9,7 +9,9 @@
 //   c = click, d = double click, l = long press, s = status, h = help
 
 #include <Arduino.h>
+#include "Anims.h"
 #include "Button.h"
+#include "Leds.h"
 #include "Portal.h"
 #include "Screens.h"
 #include "Settings.h"
@@ -17,6 +19,7 @@
 
 static Button button(PIN_BUTTON, BUTTON_ACTIVE_LOW, DEBOUNCE_MS, LONG_PRESS_MS, DOUBLE_CLICK_MS);
 static Screens screens;
+static Leds leds;
 static Portal portal;
 static Settings settings;
 static bool portalSaved = false;
@@ -69,7 +72,7 @@ static void handleNormal(Button::Event e) {
       break;
     case Button::DOUBLE_CLICK:
       if (settings.mode == Mode::ANIMATION) {
-        settings.animation = (settings.animation + 1) % Screens::ANIMATION_COUNT;
+        settings.animation = (settings.animation + 1) % Screens::animationCount();
         settings.save();
         screens.toast(Screens::animationName(settings.animation));
       } else {
@@ -96,6 +99,9 @@ void setup() {
   settings.load();
   button.begin();
   screens.begin(settings.brightness);
+  anims.begin();
+  if (settings.animation >= Screens::animationCount()) settings.animation = 0;
+  leds.begin();
 
   // Holding the button while powering on goes straight to setup mode.
   delay(300);
@@ -136,6 +142,14 @@ void loop() {
     screens.render(settings);
   }
 
-  // TODO LEDs: when the ring is fitted, update it here. In SYNC mode follow
-  // screens.frame(); in SEPARATE mode run an independent effect.
+  // LEDs: SYNC follows the file animation's LED colours; dark in setup mode.
+  if (portal.active()) {
+    Settings dark = settings;
+    dark.ledMode = LedMode::OFF;
+    leds.update(dark, false);
+  } else {
+    bool sync = settings.mode == Mode::ANIMATION &&
+                Screens::isFileAnimation(settings.animation % Screens::animationCount());
+    leds.update(settings, sync);
+  }
 }

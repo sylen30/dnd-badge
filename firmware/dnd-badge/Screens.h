@@ -7,8 +7,12 @@
 // render() every loop and it redraws at a fixed frame rate.
 class Screens {
  public:
-  static const uint8_t ANIMATION_COUNT = 3;
+  // Animations: the .anim files on LittleFS first, then the built-in ones.
+  static const uint8_t BUILTIN_COUNT = 3;
+  static uint8_t animationCount();
   static const char* animationName(uint8_t i);
+  // True when animation i comes from a file (and so has LED data).
+  static bool isFileAnimation(uint8_t i);
 
   void begin(uint8_t contrast);
   void setContrast(uint8_t c);
@@ -34,6 +38,7 @@ class Screens {
   void drawName(const Settings& s);
   void drawDice();
   void drawAnimation(uint8_t which);
+  void drawBuiltin(uint8_t which);
   void animD20();
   void animTorch();
   void animSparkles();
@@ -41,6 +46,7 @@ class Screens {
   uint32_t _lastDraw = 0;
   uint32_t _frame = 0;
   uint32_t _modeStart = 0;
+  int16_t _fileAnim = -1;  // which file animation is loaded
 
   String _toast;
   uint32_t _toastUntil = 0;

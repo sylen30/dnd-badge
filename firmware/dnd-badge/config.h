@@ -5,8 +5,8 @@
 // ---------------------------------------------------------------------------
 
 // --- OLED (I2C) ---
-#define PIN_OLED_SDA 21
-#define PIN_OLED_SCL 22
+#define PIN_OLED_SDA 22
+#define PIN_OLED_SCL 23
 // Uncomment if the screen is an SH1106 rather than an SSD1306.
 // (A 1.3" 128x64 is usually SH1106, a 0.96" is usually SSD1306.)
 // #define OLED_SH1106
@@ -17,9 +17,12 @@
 #define PIN_BUTTON 0
 #define BUTTON_ACTIVE_LOW true
 
-// --- LEDs (not driven yet; reserved for the WS2812B ring) ---
+// --- LEDs (WS2812B ring) ---
 #define PIN_LED_DATA 13
 #define LED_COUNT 10
+#define LED_TOP_INDEX 0         // which LED sits at the top (12 o'clock)
+#define LED_REVERSE false       // true if the LED numbers run anticlockwise
+#define LED_MAX_BRIGHTNESS 60   // 0-255; keeps current draw and glare down
 
 // --- Button timing (ms) ---
 #define DEBOUNCE_MS 25        // input must be stable this long to count

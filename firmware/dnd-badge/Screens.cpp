@@ -1,4 +1,5 @@
 #include "Screens.h"
+#include "Anims.h"
 #include "config.h"
 
 #ifdef OLED_SH1106
@@ -10,8 +11,13 @@ static U8G2_SSD1306_128X64_NONAME_F_HW_I2C u8g2(U8G2_R0, U8X8_PIN_NONE, PIN_OLED
 static const uint16_t FRAME_MS = 40;  // ~25 fps
 static const uint8_t W = 128, H = 64;
 
+uint8_t Screens::animationCount() { return anims.count() + BUILTIN_COUNT; }
+
+bool Screens::isFileAnimation(uint8_t i) { return i < anims.count(); }
+
 const char* Screens::animationName(uint8_t i) {
-  switch (i) {
+  if (i < anims.count()) return anims.title(i);
+  switch (i - anims.count()) {
     case 0: return "D20";
     case 1: return "Torch";
     case 2: return "Sparkles";
@@ -45,6 +51,7 @@ bool Screens::due() {
 
 void Screens::resetMode() {
   _modeStart = millis();
+  _fileAnim = -1;  // restart the file animation from frame 0
   _rolling = false;
 }
 
@@ -68,7 +75,20 @@ void Screens::drawToast() {
 // ---------------------------------------------------------------------------
 
 void Screens::render(const Settings& s) {
-  if (!due()) return;
+  // File animations set their own frame times, so redraw as soon as a new
+  // frame is loaded rather than waiting for the next 40 ms tick.
+  bool newFrame = false;
+  if (s.mode == Mode::ANIMATION && isFileAnimation(s.animation % animationCount())) {
+    uint8_t a = s.animation % animationCount();
+    if (_fileAnim != a) {
+      anims.select(a);
+      _fileAnim = a;
+      newFrame = true;
+    } else {
+      newFrame = anims.update();
+    }
+  }
+  if (!due() && !newFrame) return;
   u8g2.clearBuffer();
   switch (s.mode) {
     case Mode::NAME: drawName(s); break;
@@ -169,7 +189,16 @@ void Screens::drawDice() {
 
 // --- Animations --------------------------------------------------------------
 void Screens::drawAnimation(uint8_t which) {
-  switch (which % ANIMATION_COUNT) {
+  which %= animationCount();
+  if (isFileAnimation(which)) {
+    u8g2.drawXBM(0, 0, W, H, anims.bitmap());
+  } else {
+    drawBuiltin(which - anims.count());
+  }
+}
+
+void Screens::drawBuiltin(uint8_t which) {
+  switch (which % BUILTIN_COUNT) {
     case 0: animD20(); break;
     case 1: animTorch(); break;
     case 2: animSparkles(); break;

@@ -63,7 +63,7 @@ static void sendPage(const char* notice) {
   h += F("'><label>Screen mode</label><select name='mode'>");
   for (int i = 0; i < (int)Mode::COUNT; i++) h += option(i, modeName((Mode)i), (int)cfg->mode);
   h += F("</select><label>Animation</label><select name='anim'>");
-  for (int i = 0; i < Screens::ANIMATION_COUNT; i++)
+  for (int i = 0; i < Screens::animationCount(); i++)
     h += option(i, Screens::animationName(i), cfg->animation);
   h += F("</select><label>LEDs</label><select name='led'>");
   for (int i = 0; i < (int)LedMode::COUNT; i++) h += option(i, ledModeName((LedMode)i), (int)cfg->ledMode);
@@ -92,7 +92,7 @@ static void handleSave() {
   }
   if (server.hasArg("anim")) {
     int a = server.arg("anim").toInt();
-    if (a >= 0 && a < Screens::ANIMATION_COUNT) cfg->animation = a;
+    if (a >= 0 && a < Screens::animationCount()) cfg->animation = a;
   }
   if (server.hasArg("led")) {
     int l = server.arg("led").toInt();
