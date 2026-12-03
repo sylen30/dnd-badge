@@ -27,12 +27,12 @@
 <body>
   <main>
     <h1>&#9876; D&amp;D Badge</h1>
-    <p><b>LED test.</b> Flashes the board's LED once a second so you can check
-      flashing works. On the badge it also cycles the LED ring red, green, blue.</p>
-    <p><small>Works with ESP8266 (badge / ESP-12F), ESP32, ESP32-S3 and ESP32-C3.</small></p>
+    <h2>Badge firmware</h2>
+    <p>Name, dice and the 17 animations, with the LED ring and Wi-Fi setup.</p>
+    <p><small>ESP32 only for now. OLED on SDA 22, SCL 23.</small></p>
 
-    <esp-web-install-button manifest="led-test/manifest.json">
-      <button slot="activate">Connect &amp; flash</button>
+    <esp-web-install-button manifest="manifest.json">
+      <button slot="activate">Install badge firmware</button>
       <span slot="unsupported" class="warn">
         Your browser can't do this. Use Chrome or Edge on a computer.
       </span>
@@ -43,8 +43,8 @@
 
     <ol>
       <li>Plug the badge in with a USB data cable.</li>
-      <li>Click <b>Connect &amp; flash</b> and pick the badge's serial port.</li>
-      <li>Choose <b>Install</b>. Tick <b>Erase device</b> for a clean wipe.</li>
+      <li>Click <b>Install badge firmware</b> and pick the badge's serial port.</li>
+      <li>Choose <b>Install</b> and tick <b>Erase device</b> so the animations get written.</li>
       <li>Wait for it to finish, then unplug. Next badge!</li>
     </ol>
 
@@ -53,8 +53,15 @@
     <p><small><b>Badge:</b> if it says it can't connect, short the two
       <b>prog</b> pads (J5 and J6) while you power it on, then click connect.
       That puts the ESP8266 into flashing mode.</small></p>
+    <hr style="border-color:#333;margin:28px 0">
+    <h2>LED test</h2>
+    <p>Flashes the board's LED once a second so you can check
+      flashing works. On the badge it also cycles the LED ring red, green, blue.</p>
+    <p><small>Works with ESP8266 (badge / ESP-12F), ESP32, ESP32-S3 and ESP32-C3.</small></p>
+    <esp-web-install-button manifest="led-test/manifest.json">
+      <button slot="activate" style="background:#444">Flash LED test</button>
+    </esp-web-install-button>
     <p><small>After flashing, <b>Logs &amp; Console</b> shows "blink: on / off" every half second.</small></p>
-    <p><small>LED test v0.2.0</small></p>
   </main>
 </body>
 </html>
